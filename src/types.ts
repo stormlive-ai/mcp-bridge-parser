@@ -11,8 +11,16 @@ export interface McpServerConfig {
   tools: McpTool[]
 }
 
+export interface ValidationIssue {
+  rule: string
+  severity: "error" | "warn"
+  message: string
+  path?: string
+}
+
 export interface McpConfig {
   mcpServers: Record<string, McpServerConfig>
+  validationIssues?: ValidationIssue[]
 }
 
 export interface OpenApiSpec {

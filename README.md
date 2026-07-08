@@ -15,10 +15,13 @@
 
 - **Works everywhere** — Node.js, browser, Deno, Bun (no `fs` or `http` dependencies)
 - **JSON + YAML** — parses both OpenAPI formats automatically
+- **Deep Reference Resolution** — resolves recursive `$ref` schemas and deep-merges OpenAPI 3.1 sibling reference overrides
+- **Nullable Standardization** — converts OpenAPI 3.0 `nullable: true` flags into modern JSON Schema `type: ["type", "null"]` array notation
+- **Pre-flight Rules Check** — performs client-side validation for missing descriptions, duplicate operationIds, and path parameters mismatches
 - **Zero network** — all processing is local; no data leaves your machine
 - **TypeScript** — full type definitions bundled
 - **Tree-shakeable** — import only what you need (ESM + CJS)
-- **Tiny** — ~2.7 KB gzipped
+- **Tiny** — ~4.5 KB gzipped
 
 ## Install
 
@@ -60,6 +63,21 @@ paths:
 
 console.log(config.mcpServers.my_api.tools[0].name)
 // => "list_users"
+```
+
+### Checking for Validation Issues
+
+The parser validates the schema against a set of light rules (e.g. uniqueness of `operationId`s, descriptions, path parameters mapping) and returns them in the `validationIssues` field:
+
+```ts
+const { mcpServers, validationIssues } = parseOpenApiSpec(rawSpec)
+
+if (validationIssues && validationIssues.length > 0) {
+  console.log("Validation Issues:")
+  validationIssues.forEach(issue => {
+    console.log(`[${issue.severity.toUpperCase()}] ${issue.rule}: ${issue.message} at ${issue.path}`)
+  })
+}
 ```
 
 ### From a JSON object
@@ -106,6 +124,7 @@ Parses a pre-parsed OpenAPI spec object. Useful when you've already loaded and v
 ```ts
 interface McpConfig {
   mcpServers: Record<string, McpServerConfig>
+  validationIssues?: ValidationIssue[]
 }
 
 interface McpServerConfig {
@@ -119,6 +138,13 @@ interface McpTool {
   name: string
   description: string
   inputSchema: Record<string, unknown>
+}
+
+interface ValidationIssue {
+  rule: string
+  severity: "error" | "warn"
+  message: string
+  path?: string
 }
 ```
 
@@ -149,8 +175,8 @@ Use `mcp-bridge-parser` in your build pipeline to auto-generate MCP configs from
 
 - **Converter** — browser-based OpenAPI → MCP tool (free)
 - **Config URL Registry** — 1000+ APIs with permanent, fetchable config URLs
-- **Hosted Endpoints** — turn any OpenAPI spec into a live MCP endpoint ($5/mo)
-- **Bundled Stacks** — pre-configured API + cursor rules combos ($15/mo)
+- **Hosted Endpoints** — turn any OpenAPI spec into a live MCP endpoint ($9/mo)
+- **Managed Edge Stacks** — pre-configured API + cursor rules combos ($9/mo or $7/mo annually)
 - **Directory** — searchable index of 1000+ MCP-ready APIs
 
 ---
