@@ -3,3 +3,4 @@ dist/
 tsconfig.tsbuildinfo
 *.tgz
 .next/
+AGENTS.md
