@@ -29,7 +29,11 @@ function resolveRefs(schema: any, root: any, seen: Set<string> = new Set()): any
       seen.add(ref)
       const siblingFields = { ...schema }
       delete siblingFields.$ref
-      const resolvedMerged = mergeDeep(resolved, siblingFields, root, new Set(seen))
+      const resolvedTarget = resolveRefs(resolved, root, new Set(seen))
+      const resolvedMerged =
+        Object.keys(siblingFields).length > 0
+          ? mergeDeep(resolvedTarget, siblingFields, root, new Set(seen))
+          : resolvedTarget
       seen.delete(ref)
       return resolvedMerged
     }

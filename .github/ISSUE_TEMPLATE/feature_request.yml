@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose an OpenAPI feature, validation rule, or API improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use Case / Problem
+      description: What are you trying to do that mcp-bridge-parser does not currently support?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the API, output shape, or OpenAPI construct you would like supported.
+    validations:
+      required: true

@@ -1,6 +1,9 @@
 import { describe, it } from "node:test"
 import { strict as assert } from "node:assert"
+import { createRequire } from "node:module"
 import { parseOpenApiSpec, parseSpecObject } from "../dist/index.mjs"
+
+const require = createRequire(import.meta.url)
 
 describe("mcp-bridge-parser - New Features", () => {
   it("resolves internal schema references recursively", () => {
@@ -175,5 +178,67 @@ describe("mcp-bridge-parser - New Features", () => {
 
     const matchIssue = result.validationIssues.find(i => i.rule === "path-params-match")
     assert.equal(matchIssue.severity, "error")
+  })
+
+  it("handles circular schema references without infinite recursion", () => {
+    const spec = {
+      openapi: "3.0.0",
+      info: { title: "Circular API", version: "1.0.0", description: "Circular ref test" },
+      paths: {
+        "/nodes": {
+          post: {
+            summary: "Create node",
+            operationId: "createNode",
+            description: "Creates a recursive tree node",
+            requestBody: {
+              required: true,
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/TreeNode" }
+                }
+              }
+            }
+          }
+        }
+      },
+      components: {
+        schemas: {
+          TreeNode: {
+            type: "object",
+            properties: {
+              label: { type: "string" },
+              parent: { $ref: "#/components/schemas/TreeNode" }
+            }
+          }
+        }
+      }
+    }
+
+    const result = parseSpecObject(spec)
+    const props = result.mcpServers.circular_api.tools[0].inputSchema.properties
+    assert.equal(props.label.type, "string")
+    assert.equal(props.parent.type, "object")
+    assert.match(props.parent.description, /Circular reference/)
+  })
+
+  it("supports CommonJS require() imports", () => {
+    const cjs = require("../dist/index.js")
+    assert.equal(typeof cjs.parseOpenApiSpec, "function")
+    assert.equal(typeof cjs.parseSpecObject, "function")
+
+    const result = cjs.parseSpecObject({
+      openapi: "3.0.0",
+      info: { title: "CJS API", version: "1.0.0", description: "CJS smoke test" },
+      paths: {
+        "/health": {
+          get: {
+            summary: "Health check",
+            operationId: "healthCheck",
+            description: "Returns service health",
+          },
+        },
+      },
+    })
+    assert.equal(result.mcpServers.cjs_api.tools[0].name, "health_check")
   })
 })

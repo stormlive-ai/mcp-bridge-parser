@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Submit an MCP Server or API to mcpbridge.org
+    url: https://github.com/stormlive-ai/mcp-bridge-docs/issues/new/choose
+    about: Submit a new MCP server, OpenAPI spec, or .cursorrules template to the MCP-Bridge directory.
+  - name: Try the Live Browser Converter
+    url: https://mcpbridge.org/convert/
+    about: Test OpenAPI specs directly in the browser using mcp-bridge-parser.

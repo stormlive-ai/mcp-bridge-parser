@@ -1,0 +1,30 @@
+name: Bug Report
+description: Report a parsing bug or OpenAPI 3.x edge case in mcp-bridge-parser
+labels: [bug]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+      placeholder: e.g., Nested $ref inside oneOf does not resolve when sibling description is set.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal OpenAPI Spec (JSON or YAML)
+      description: Paste the smallest OpenAPI spec snippet that reproduces the problem.
+      render: yaml
+    validations:
+      required: true
+
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime & Version
+      description: Node.js, Browser, Deno, or Bun version and mcp-bridge-parser version.
+      placeholder: e.g., Node.js 22, mcp-bridge-parser 0.2.5
+    validations:
+      required: true

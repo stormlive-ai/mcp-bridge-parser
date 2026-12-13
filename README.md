@@ -1,191 +1,288 @@
+<div align="center">
+
+<img src="./assets/logo.svg" alt="MCP-Bridge Logo" width="76" height="76" />
+
 # mcp-bridge-parser
 
-**Convert any OpenAPI 3.x spec to a ready-to-use Model Context Protocol (MCP) server configuration. Works in Node.js, browser, and Deno — zero network requests, zero dependencies (except js-yaml).**
+**Convert any OpenAPI 3.x specification into a ready-to-use Model Context Protocol (MCP) server configuration.**
 
-[![npm version](https://img.shields.io/npm/v/mcp-bridge-parser)](https://www.npmjs.com/package/mcp-bridge-parser)
-[![npm downloads](https://img.shields.io/npm/dm/mcp-bridge-parser)](https://www.npmjs.com/package/mcp-bridge-parser)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![GitHub](https://img.shields.io/github/stars/stormlive-ai/mcp-bridge-parser?style=social)](https://github.com/stormlive-ai/mcp-bridge-parser)
+Works in Node.js, browsers, Deno, Bun, and edge runtimes — zero network I/O, strict TypeScript types, and a ~4.5 KB gzipped footprint.
 
-**[mcpbridge.org](https://mcpbridge.org)** — Try the live converter, browse 1000+ API configs, and access hosted MCP endpoints.
+[![CI](https://github.com/stormlive-ai/mcp-bridge-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/stormlive-ai/mcp-bridge-parser/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/mcp-bridge-parser?color=6366f1)](https://www.npmjs.com/package/mcp-bridge-parser)
+[![npm downloads](https://img.shields.io/npm/dm/mcp-bridge-parser?color=38bdf8)](https://www.npmjs.com/package/mcp-bridge-parser)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](./LICENSE)
+
+[Try Live Converter](https://mcpbridge.org/convert/) · [API Directory](https://mcpbridge.org/directory/) · [MCP Server Index](https://mcpbridge.org/mcp-server/) · [Documentation](https://github.com/stormlive-ai/mcp-bridge-docs)
+
+</div>
 
 ---
 
-## Features
+## Why `mcp-bridge-parser`?
 
-- **Works everywhere** — Node.js, browser, Deno, Bun (no `fs` or `http` dependencies)
-- **JSON + YAML** — parses both OpenAPI formats automatically
-- **Deep Reference Resolution** — resolves recursive `$ref` schemas and deep-merges OpenAPI 3.1 sibling reference overrides
-- **Nullable Standardization** — converts OpenAPI 3.0 `nullable: true` flags into modern JSON Schema `type: ["type", "null"]` array notation
-- **Pre-flight Rules Check** — performs client-side validation for missing descriptions, duplicate operationIds, and path parameters mismatches
-- **Zero network** — all processing is local; no data leaves your machine
-- **TypeScript** — full type definitions bundled
-- **Tree-shakeable** — import only what you need (ESM + CJS)
-- **Tiny** — ~4.5 KB gzipped
+| Capability | Details |
+| :--- | :--- |
+| **Universal Runtime** | Pure JavaScript/TypeScript with zero `fs` or `http` dependencies — runs in Node.js (`>= 18`), browsers, Deno, Bun, and Cloudflare Workers. |
+| **JSON & YAML Native** | Accepts JSON strings, indented YAML strings (auto-dedented), or pre-parsed JavaScript objects. |
+| **Deep `$ref` Resolution** | Recursively resolves internal JSON Pointer references (`#/components/...`), protects against circular references, and merges OpenAPI 3.1 sibling overrides. |
+| **Nullable Standardization** | Converts OpenAPI 3.0 `nullable: true` fields into JSON Schema 2020-12 `type: ["<type>", "null"]` notation. |
+| **Pre-flight Spec Validation** | Flags missing descriptions, missing or duplicate `operationId`s, and undeclared path parameters before deployment. |
+| **Tiny & Tree-shakeable** | Ships ESM, CJS, and `.d.ts` declarations (`sideEffects: false`) with `js-yaml` as the sole runtime dependency. |
 
-## Install
+---
+
+## How It Works
+
+```mermaid
+flowchart LR
+    A["OpenAPI 3.0 / 3.1<br/>(JSON · YAML · Object)"] --> B["Parse & Dedent"]
+    B --> C["Deep $ref Resolver<br/>+ 3.1 Sibling Merge"]
+    C --> D["Nullable Normalizer<br/>(JSON Schema)"]
+    C --> E["Pre-flight Validator<br/>(5 Rules)"]
+    D --> F["McpConfig Output<br/>(tools + inputSchema)"]
+    E --> F
+```
+
+---
+
+## Installation
 
 ```bash
+# npm
 npm install mcp-bridge-parser
-```
 
-```bash
-yarn add mcp-bridge-parser
-```
-
-```bash
+# pnpm
 pnpm add mcp-bridge-parser
-```
 
-```bash
+# yarn
+yarn add mcp-bridge-parser
+
+# bun
 bun add mcp-bridge-parser
 ```
 
+---
+
 ## Quick Start
+
+### Parse YAML or JSON
 
 ```ts
 import { parseOpenApiSpec } from "mcp-bridge-parser"
 
 const config = parseOpenApiSpec(`
-openapi: "3.0.0"
-info:
-  title: My API
-  version: "1.0.0"
-paths:
-  /users:
-    get:
-      summary: List users
-      operationId: listUsers
-      responses:
-        "200":
-          description: User list
+  openapi: "3.0.0"
+  info:
+    title: Weather API
+    version: "1.0.0"
+    description: Forecast and current weather data
+  paths:
+    /weather/{city}:
+      get:
+        summary: Get current weather
+        description: Fetch real-time weather conditions for a city
+        operationId: getCurrentWeather
+        parameters:
+          - name: city
+            in: path
+            required: true
+            schema:
+              type: string
+        responses:
+          "200":
+            description: Weather response
 `)
 
-console.log(config.mcpServers.my_api.tools[0].name)
-// => "list_users"
+console.log(JSON.stringify(config, null, 2))
 ```
 
-### Checking for Validation Issues
+<details>
+<summary><strong>View generated <code>McpConfig</code> output</strong></summary>
 
-The parser validates the schema against a set of light rules (e.g. uniqueness of `operationId`s, descriptions, path parameters mapping) and returns them in the `validationIssues` field:
-
-```ts
-const { mcpServers, validationIssues } = parseOpenApiSpec(rawSpec)
-
-if (validationIssues && validationIssues.length > 0) {
-  console.log("Validation Issues:")
-  validationIssues.forEach(issue => {
-    console.log(`[${issue.severity.toUpperCase()}] ${issue.rule}: ${issue.message} at ${issue.path}`)
-  })
+```json
+{
+  "mcpServers": {
+    "weather_api": {
+      "command": "npx",
+      "args": ["-y", "@mcp/weather_api"],
+      "env": {},
+      "tools": [
+        {
+          "name": "get_current_weather",
+          "description": "Get current weather. Fetch real-time weather conditions for a city URL: GET /weather/{city}",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": ["city"]
+          }
+        }
+      ]
+    }
+  },
+  "validationIssues": []
 }
 ```
 
-### From a JSON object
+</details>
+
+### Parse a Pre-parsed Object
 
 ```ts
 import { parseSpecObject } from "mcp-bridge-parser"
 
 const spec = {
-  openapi: "3.0.0",
-  info: { title: "Stripe API", version: "2024-01-01" },
+  openapi: "3.1.0",
+  info: {
+    title: "Stripe API",
+    version: "2024-01-01",
+    description: "Payment and billing operations",
+  },
   paths: {
     "/v1/customers": {
-      get: { summary: "List customers", operationId: "listCustomers" },
+      get: {
+        summary: "List customers",
+        description: "Returns a paginated list of customers",
+        operationId: "listCustomers",
+      },
     },
   },
 }
 
 const config = parseSpecObject(spec)
-// config.mcpServers.stripe_api.tools[0] — ready for Claude Desktop, Cursor, etc.
+console.log(config.mcpServers.stripe_api.tools[0].name)
+// => "list_customers"
 ```
 
-### Try it online
+### Inspect Pre-flight Validation Issues
 
-Paste any OpenAPI spec at [mcpbridge.org/convert](https://mcpbridge.org/convert) — the converter runs entirely in your browser.
+```ts
+import { parseOpenApiSpec, type ValidationIssue } from "mcp-bridge-parser"
+
+const { mcpServers, validationIssues = [] } = parseOpenApiSpec(rawSpec)
+
+for (const issue of validationIssues as ValidationIssue[]) {
+  console.log(`[${issue.severity.toUpperCase()}] ${issue.rule}: ${issue.message} (${issue.path})`)
+}
+```
+
+> [!TIP]
+> Want to test a spec visually without installing anything? Paste any OpenAPI JSON or YAML spec at **[mcpbridge.org/convert/](https://mcpbridge.org/convert/)** — conversion runs 100% client-side in your browser using this library.
 
 ---
 
-## API
+## API Reference
 
-### `parseOpenApiSpec(input: string | Record<string, unknown>): McpConfig`
+### `parseOpenApiSpec(input)`
 
-Parses an OpenAPI spec (JSON string, YAML string, or JavaScript object) and returns an MCP configuration object. Throws if the input is not valid OpenAPI.
+Parses an OpenAPI 3.x (or Swagger 2.0) specification from a JSON string, YAML string, or plain JavaScript object. Throws an `Error` if the input cannot be parsed or lacks a version field (`openapi`/`swagger`) or non-empty `paths`.
 
 | Parameter | Type | Description |
-|-----------|------|-------------|
-| `input` | `string \| Record<string, unknown>` | OpenAPI 3.x spec as JSON, YAML, or pre-parsed object |
+| :--- | :--- | :--- |
+| `input` | `string \| Record<string, unknown>` | Raw JSON/YAML string or pre-parsed OpenAPI object |
+| **Returns** | `McpConfig` | Generated `mcpServers` map and `validationIssues` array |
 
-### `parseSpecObject(spec: Record<string, unknown>): McpConfig`
+### `parseSpecObject(spec)`
 
-Parses a pre-parsed OpenAPI spec object. Useful when you've already loaded and validated the spec elsewhere.
+Parses an already-deserialized OpenAPI object directly without running JSON/YAML parsing.
 
-### Return type: `McpConfig`
+| Parameter | Type | Description |
+| :--- | :--- | :--- |
+| `spec` | `Record<string, unknown>` | Pre-parsed OpenAPI specification object |
+| **Returns** | `McpConfig` | Generated `mcpServers` map and `validationIssues` array |
+
+### Exported TypeScript Types
 
 ```ts
-interface McpConfig {
+export interface McpConfig {
   mcpServers: Record<string, McpServerConfig>
   validationIssues?: ValidationIssue[]
 }
 
-interface McpServerConfig {
+export interface McpServerConfig {
   command: string
   args: string[]
   env: Record<string, string>
   tools: McpTool[]
 }
 
-interface McpTool {
+export interface McpTool {
   name: string
   description: string
   inputSchema: Record<string, unknown>
 }
 
-interface ValidationIssue {
+export interface ValidationIssue {
   rule: string
   severity: "error" | "warn"
   message: string
   path?: string
 }
+
+export interface OpenApiSpec {
+  openapi?: string
+  swagger?: string
+  info?: { title?: string; version?: string; description?: string }
+  paths?: Record<string, Record<string, unknown>>
+}
 ```
 
-The output is compatible with:
-- **Claude Desktop** — drop it in `claude_desktop_config.json`
-- **Cursor** — use as an MCP server in `.cursor/mcp.json`
-- **VS Code** — use with the MCP extension
-- **Any MCP client** — the standard `mcpServers` format
+### Pre-flight Validation Rules
+
+| Rule | Severity | What It Checks |
+| :--- | :---: | :--- |
+| `info-description` | `warn` | `info.description` is present to give AI clients top-level API context |
+| `operation-operationId` | `error` | Every HTTP operation defines a non-empty `operationId` |
+| `operationId-unique` | `error` | No two operations share the same `operationId` |
+| `operation-description` | `warn` | Every operation includes a `description` explaining what the tool does |
+| `path-params-match` | `error` | Every `{param}` path template variable has a matching `in: "path"` declaration |
 
 ---
 
-## Use Cases
+## Compatibility
 
-### AI Agent Tool Integration
-Give your AI agent (Claude, GPT, Copilot) access to any REST API by converting its OpenAPI spec to an MCP server configuration. The agent gets structured tool definitions with input schemas automatically.
-
-### Quick Prototyping
-During API development, rapidly generate MCP configs to test your endpoints with AI clients without writing boilerplate.
-
-### CI/CD Pipelines
-Use `mcp-bridge-parser` in your build pipeline to auto-generate MCP configs from your API specs on every deploy.
+| Environment / Client | Status | Notes |
+| :--- | :---: | :--- |
+| **Node.js** (`18`, `20`, `22`, `24`) | Supported | Tested on every push in GitHub Actions (ESM + CJS) |
+| **Browsers / Edge Workers** | Supported | Zero Node built-ins; runs cleanly in Cloudflare Workers & browsers |
+| **Deno & Bun** | Supported | Standard ESM package exports |
+| **Claude Desktop / Cursor / VS Code / Windsurf** | Compatible | Generates standard `mcpServers` JSON structure and JSON Schema tool definitions |
 
 ---
 
-## About MCP-Bridge
+## Part of MCP-Bridge
 
-`mcp-bridge-parser` is the core parsing engine behind [MCP-Bridge](https://mcpbridge.org), a complete platform for the MCP ecosystem:
+`mcp-bridge-parser` is the open-source parsing engine powering **[mcpbridge.org](https://mcpbridge.org/)**:
 
-- **Converter** — browser-based OpenAPI → MCP tool (free)
-- **Config URL Registry** — 1000+ APIs with permanent, fetchable config URLs
-- **Hosted Endpoints** — turn any OpenAPI spec into a live MCP endpoint ($9/mo)
-- **Managed Edge Stacks** — pre-configured API + cursor rules combos ($9/mo or $7/mo annually)
-- **Directory** — searchable index of 1000+ MCP-ready APIs
+- **[OpenAPI → MCP Converter](https://mcpbridge.org/convert/)** — Free, private, 100% browser-based spec conversion
+- **[API Integration Directory](https://mcpbridge.org/directory/)** — 1,019 public API integration guides with verified launch configs
+- **[Native MCP Server Index](https://mcpbridge.org/mcp-server/)** — 86 hand-verified MCP servers with live health checks and setup caveats
+- **[Framework Rules](https://mcpbridge.org/rules/)** — 28 `.cursorrules` templates for popular stacks
+- **[Community Docs & Submissions](https://github.com/stormlive-ai/mcp-bridge-docs)** — Guides, issue templates, and open-source directory submissions
+
+---
+
+## Development
+
+```bash
+git clone https://github.com/stormlive-ai/mcp-bridge-parser.git
+cd mcp-bridge-parser
+npm install
+
+npm run typecheck   # Strict TypeScript check
+npm run build       # Build ESM, CJS, and .d.ts bundles with tsup
+npm test            # Run the Node.js test suite
+```
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines on reporting edge cases or opening pull requests.
 
 ---
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
-
----
-
-Built by [stormlive-ai](https://github.com/stormlive-ai).  
-Website: [mcpbridge.org](https://mcpbridge.org)
+MIT © [stormlive-ai](https://github.com/stormlive-ai) — see [LICENSE](./LICENSE).
