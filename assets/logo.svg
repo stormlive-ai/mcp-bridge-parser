@@ -19,10 +19,10 @@
 
   <g>
     <!-- Loop 1 (Top) -->
-    <path d="M 256 94.34 A 140 140 0 0 0 116 336.83 A 140 140 0 0 1 396 336.83 A 140 140 0 0 0 256 94.34" stroke="#8b5cf6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none" mask="url(#mask1)" />
+    <path d="M 256 94.34 A 140 140 0 0 0 116 336.83 A 140 140 0 0 1 396 336.83 A 140 140 0 0 0 256 94.34" stroke="#eceef1" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none" mask="url(#mask1)" />
     <!-- Loop 2 (Bottom Left) -->
-    <path d="M 116 336.83 A 140 140 0 0 0 396 336.83 A 140 140 0 0 1 256 94.34 A 140 140 0 0 0 116 336.83" stroke="#8b5cf6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none" mask="url(#mask2)" />
+    <path d="M 116 336.83 A 140 140 0 0 0 396 336.83 A 140 140 0 0 1 256 94.34 A 140 140 0 0 0 116 336.83" stroke="#eceef1" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none" mask="url(#mask2)" />
     <!-- Loop 3 (Bottom Right) -->
-    <path d="M 396 336.83 A 140 140 0 0 0 256 94.34 A 140 140 0 0 1 116 336.83 A 140 140 0 0 0 396 336.83" stroke="#8b5cf6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none" mask="url(#mask3)" />
+    <path d="M 396 336.83 A 140 140 0 0 0 256 94.34 A 140 140 0 0 1 116 336.83 A 140 140 0 0 0 396 336.83" stroke="#eceef1" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none" mask="url(#mask3)" />
   </g>
 </svg>

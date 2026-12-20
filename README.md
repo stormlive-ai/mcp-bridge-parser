@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="./assets/logo.svg" alt="MCP-Bridge Logo" width="76" height="76" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/logo.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/logo-light.svg" />
+  <img src="./assets/logo.svg" alt="MCP-Bridge Logo" width="76" height="76" />
+</picture>
 
 # mcp-bridge-parser
 
@@ -9,7 +13,7 @@
 Works in Node.js, browsers, Deno, Bun, and edge runtimes — zero network I/O, strict TypeScript types, and a ~4.5 KB gzipped footprint.
 
 [![CI](https://github.com/stormlive-ai/mcp-bridge-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/stormlive-ai/mcp-bridge-parser/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/mcp-bridge-parser?color=6366f1)](https://www.npmjs.com/package/mcp-bridge-parser)
+[![npm version](https://img.shields.io/npm/v/mcp-bridge-parser?color=3b82f6)](https://www.npmjs.com/package/mcp-bridge-parser)
 [![npm downloads](https://img.shields.io/npm/dm/mcp-bridge-parser?color=38bdf8)](https://www.npmjs.com/package/mcp-bridge-parser)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](./LICENSE)
