@@ -261,7 +261,7 @@ export interface OpenApiSpec {
 
 - **[OpenAPI → MCP Converter](https://mcpbridge.org/convert/)** — Free, private, 100% browser-based spec conversion
 - **[API Integration Directory](https://mcpbridge.org/directory/)** — 1,019 public API integration guides with verified launch configs
-- **[Native MCP Server Index](https://mcpbridge.org/mcp-server/)** — 86 hand-verified MCP servers with live health checks and setup caveats
+- **[Native MCP Server Index](https://mcpbridge.org/mcp-server/)** — 99 hand-verified MCP servers with live health checks and setup caveats
 - **[Framework Rules](https://mcpbridge.org/rules/)** — 28 `.cursorrules` templates for popular stacks
 - **[Community Docs & Submissions](https://github.com/stormlive-ai/mcp-bridge-docs)** — Guides, issue templates, and open-source directory submissions
 
